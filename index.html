@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teste de Streaming 206 - API ASP.NET</title>
+    <!-- Incluindo Tailwind CSS para uma estética moderna e responsiva -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f2f5; /* Fundo mais suave */
+        }
+        /* Estilo para dar um toque mais YouTube-like */
+        .youtube-header {
+            background-color: #FFFFFF;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        .youtube-red {
+            color: #FF0000;
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center min-h-screen">
+
+    <!-- Header (Simulando Top Bar do YouTube) -->
+    <header class="youtube-header w-full shadow-md py-3 px-6 fixed top-0 z-10">
+        <div class="max-w-6xl mx-auto flex items-center justify-between">
+            <!-- Logo -->
+            <div class="flex items-center space-x-1 cursor-pointer">
+                <svg class="w-8 h-8 youtube-red" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/></svg>
+                <span class="text-xl font-bold text-gray-800">VideoStream</span>
+            </div>
+            
+            <!-- Search Bar -->
+            <div class="flex flex-grow max-w-xl mx-4">
+                <input 
+                    type="text" 
+                    id="videoFileNameInput" 
+                    placeholder="Buscar nome do arquivo (ex: trailer.mp4)" 
+                    value="[NOME_DO_SEU_VIDEO].mp4"
+                    class="w-full px-4 py-2 border border-gray-300 focus:border-red-500 rounded-l-full focus:ring-red-500 focus:outline-none transition duration-150 text-sm"
+                >
+                <button 
+                    id="searchButton"
+                    class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-r-full border border-gray-300 border-l-0 transition duration-150 flex items-center justify-center"
+                    aria-label="Buscar vídeo"
+                >
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                </button>
+            </div>
+            <!-- Empty space for user avatar/icon -->
+            <div class="w-8 h-8"></div>
+        </div>
+    </header>
+
+    <!-- Main Content Area (Ajustado para o Fixed Header) -->
+    <main class="pt-24 p-4 sm:p-8 flex flex-col items-center w-full max-w-6xl mx-auto">
+        <div class="w-full bg-white p-6 md:p-10 shadow-2xl rounded-xl border border-gray-100">
+            <h1 class="text-3xl font-extrabold text-gray-900 mb-2">🎬 YouTube</h1>
+            <p class="text-gray-600 mb-6">
+                URL Base da API: <code class="font-mono bg-gray-100 p-1 rounded text-sm" id="apiBasePath">"Server=localhost\\sqlexpress; Initial Catalog=yt; Integrated Security=True; TrustServerCertificate=True;"</code>
+            </p>
+
+            <!-- Container do Vídeo -->
+            <div class="aspect-video w-full rounded-lg overflow-hidden shadow-2xl bg-black mb-8">
+                <video 
+                    id="videoPlayer"
+                    controls 
+                    class="w-full h-full object-cover"
+                    poster="https://placehold.co/800x450/4B5563/FFFFFF?text=Carregando+Video"
+                >
+                    <!-- A URL será atualizada via JavaScript -->
+                    <source 
+                        id="videoSource"
+                        src="https://localhost:[PORTA]/api/video/stream/[NOME_DO_SEU_VIDEO].mp4" 
+                        type="video/mp4"
+                    >
+                    Seu navegador não suporta o elemento de vídeo.
+                </video>
+            </div>
+
+            <div class="bg-gray-50 p-4 rounded-lg">
+                <h2 class="text-xl font-semibold text-gray-700 mb-3">Instruções de Teste</h2>
+                
+                  
+            </div>
+        </div>
+    </main>
+    
+    <!-- JavaScript para o 'Botão de Busca' -->
+    <script>
+        const API_BASE_URL = "https://localhost:[PORTA]/api/video/stream/"; // Mude [PORTA]
+        const videoPlayer = document.getElementById('videoPlayer');
+        const videoSource = document.getElementById('videoSource');
+        const input = document.getElementById('videoFileNameInput');
+        const searchButton = document.getElementById('searchButton');
+        const apiBasePathElement = document.getElementById('apiBasePath');
+
+        // Função para atualizar o player
+        function loadVideo() {
+            const fileName = input.value.trim();
+            
+            // ATENÇÃO: Substitua '7001' pela sua porta real da API
+            const port = '7001'; 
+            
+            if (fileName) {
+                const newUrl = API_BASE_URL.replace('[PORTA]', port) + fileName;
+                videoSource.src = newUrl;
+                
+                // Força o player a carregar a nova URL
+                videoPlayer.load();
+                
+                // Tenta dar play automaticamente (pode ser bloqueado)
+                videoPlayer.play().catch(error => {
+                    console.warn("Reprodução automática bloqueada ou erro ao carregar o vídeo:", error);
+                });
+
+                // Atualiza a exibição da URL base para o usuário
+                apiBasePathElement.textContent = API_BASE_URL.replace('[PORTA]', port);
+            } else {
+                alert("Por favor, insira o nome de um arquivo de vídeo (ex: video.mp4).");
+            }
+        }
+
+        // Event Listeners
+        searchButton.addEventListener('click', loadVideo);
+        input.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                loadVideo();
+            }
+        });
+        
+        // Inicializa o player na carga da página
+        document.addEventListener('DOMContentLoaded', () => {
+             // ATENÇÃO: É VITAL MUDAR O '[PORTA]' no script acima e o valor inicial do input.
+             const initialPort = '7001'; // Por exemplo, defina aqui a porta correta da sua API
+             const initialFileName = '[NOME_DO_SEU_VIDEO].mp4';
+             
+             // Atualiza a URL base no script e no display
+             const finalBaseUrl = API_BASE_URL.replace('[PORTA]', initialPort);
+             
+             // Define o valor inicial do input
+             input.value = initialFileName;
+
+             // Carrega o vídeo inicial (primeira carga)
+             videoSource.src = finalBaseUrl + initialFileName;
+             apiBasePathElement.textContent = finalBaseUrl;
+             videoPlayer.load();
+        });
+
+    </script>
+</body>
+</html>
